@@ -1,0 +1,27 @@
+{
+  "name": "printxpay",
+  "version": "1.0.0",
+  "description": "PrintXpay - Automated Printing Booth System (SQLite-backed)",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "migrate:localstorage": "node scripts/migrate-localstorage.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^12.2.0",
+    "dotenv": "^17.3.1",
+    "express": "^5.2.1",
+    "googleapis": "^171.4.0",
+    "morgan": "^1.10.0",
+    "multer": "^2.0.2",
+    "node-cron": "^4.2.1",
+    "open": "^11.0.0",
+    "razorpay": "^2.9.8",
+    "sanitize-filename": "^1.6.3"
+  },
+  "allowScripts": {
+    "better-sqlite3@12.6.2": true
+  }
+}

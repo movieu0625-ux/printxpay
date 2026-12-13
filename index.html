@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PrintXpay - Automated Printing Booth System</title>
+    <style>
+        @import "style.css";
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>PrintXpay</h1>
+            <p>Automated Printing Booth System</p>
+            <div class="session-badge" id="sessionBadge">Session: <span id="sessionIdDisplay"></span></div>
+        </div>
+
+        <div class="main-card">
+            <div class="progress-tabs">
+                <div class="tab active" data-tab="upload">Upload</div>
+                <div class="tab" data-tab="preview">Preview</div>
+                <div class="tab" data-tab="configure">Configure</div>
+                <div class="tab" data-tab="payment">Payment</div>
+                <div class="tab" data-tab="token">Token</div>
+            </div>
+
+            <div class="content-area">
+                <!-- Upload Section -->
+                <div id="upload-section" class="section">
+                    <div class="upload-area" id="dropZone">
+                        <div class="upload-icon">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/>
+                            </svg>
+                        </div>
+                        <h2 class="upload-title">Select Documents</h2>
+                        <p class="upload-subtitle">Upload PDF, DOCX, JPG, or PNG files (max 20MB each)</p>
+                        <div class="upload-hint">
+                            <span>📄 PDF</span>
+                            <span>📝 DOCX</span>
+                            <span>🖼️ JPG</span>
+                            <span>🎨 PNG</span>
+                            <span>⚡ Max 20MB</span>
+                        </div>
+                        <input type="file" id="fileInput" multiple accept=".pdf,.docx,.jpg,.jpeg,.png" style="display: none;">
+                    </div>
+
+                    <div id="fileList" class="file-list hidden">
+                        <!-- Files will be added here dynamically -->
+                    </div>
+
+                    <div class="actions">
+                        <button class="btn btn-outline" disabled>Back</button>
+                        <button class="btn btn-primary" id="uploadNextBtn" disabled>Preview & Configure →</button>
+                    </div>
+                </div>
+
+                <!-- Preview Section -->
+                <div id="preview-section" class="section hidden">
+                    <div class="preview-header">
+                        <div class="preview-title">
+                            <h2>Document Title</h2>
+                            <p id="previewStats">Preview Documents · 0 files · 0 total pages</p>
+                        </div>
+                    </div>
+
+                    <div id="previewGrid" class="preview-documents">
+                        <!-- Previews will be added here -->
+                    </div>
+
+                    <div class="actions">
+                        <button class="btn btn-outline" onclick="showTab('upload')">Back</button>
+                        <button class="btn btn-primary" onclick="showTab('configure')">Configure Print →</button>
+                    </div>
+                </div>
+
+                <!-- Configure Section -->
+                <div id="configure-section" class="section hidden">
+                    <h2 style="color: #343a40; margin-bottom: 30px;">Print Configuration</h2>
+                    <p style="color: #6c757d; margin-bottom: 30px;">Customize your print settings</p>
+
+                    <div class="config-grid">
+                        <div>
+                            <div class="config-group">
+                                <label class="config-label">Paper Size</label>
+                                <div class="config-options">
+                                    <div class="config-option selected" data-paper="A4">A4</div>
+                                    <div class="config-option" data-paper="A3">A3</div>
+                                    <div class="config-option" data-paper="Legal">Legal</div>
+                                </div>
+                            </div>
+
+                            <div class="config-group">
+                                <label class="config-label">Print Type</label>
+                                <div class="config-options">
+                                    <div class="config-option selected" data-print="bw">Black & White - ₹2/page</div>
+                                    <div class="config-option" data-print="color">Color - ₹5/page</div>
+                                </div>
+                            </div>
+
+                            <div class="config-group">
+                                <label class="config-label">Sides</label>
+                                <div class="config-options">
+                                    <div class="config-option selected" data-sided="single">Single Side</div>
+                                    <div class="config-option" data-sided="double">Double Side</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="config-group">
+                                <label class="config-label">Orientation</label>
+                                <div class="config-options">
+                                    <div class="config-option selected" data-orientation="portrait">Portrait</div>
+                                    <div class="config-option" data-orientation="landscape">Landscape</div>
+                                </div>
+                            </div>
+
+                            <div class="config-group">
+                                <label class="config-label">Copies</label>
+                                <input type="number" id="copies" class="config-input" min="1" max="99" value="1">
+                            </div>
+
+                            <div class="config-group">
+                                <label class="config-label">Page Range</label>
+                                <input type="text" id="pageRange" class="config-input" placeholder="All (2 pages) or e.g. 1-5,8,10-12">
+                                <small style="color: #6c757d;">Leave empty for all pages</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="price-breakup">
+                        <div class="price-row">
+                            <span id="breakupText">2 pages × 1 copies × ₹2</span>
+                            <span id="breakupAmount">₹4.00</span>
+                        </div>
+                        <div class="price-row total">
+                            <span>Estimated Total</span>
+                            <span id="estimatedTotal">₹4.00</span>
+                        </div>
+                    </div>
+
+                    <div class="actions">
+                        <button class="btn btn-outline" onclick="showTab('preview')">Back</button>
+                        <button class="btn btn-primary" onclick="showTab('payment')">Proceed to Payment</button>
+                    </div>
+                </div>
+
+                <!-- Payment Section -->
+                <div id="payment-section" class="section hidden">
+                    <h2 style="color: #343a40; margin-bottom: 20px;">Payment Options</h2>
+                    <p style="color: #6c757d; margin-bottom: 30px;">Choose how you'd like to pay</p>
+
+                    <div class="payment-options">
+                        <div class="payment-option-card" id="payNowOption">
+                            <h3>Pay Now</h3>
+                            <p>Pay online now and get a token to print at any booth</p>
+                            <div class="price" id="payNowAmount">₹4.00</div>
+                        </div>
+                        <div class="payment-option-card" id="payLaterOption">
+                            <h3>Pay Later</h3>
+                            <p>Generate a token now, pay at the booth within 24 hours</p>
+                            <div class="price" id="payLaterAmount">₹4.00</div>
+                        </div>
+                    </div>
+
+                    <div class="actions">
+                        <button class="btn btn-outline" onclick="showTab('configure')">Back</button>
+                    </div>
+                </div>
+
+                <!-- Token Section (replaces Done) -->
+                <div id="token-section" class="section hidden">
+                    <div class="token-display">
+                        <div class="success-icon" style="margin-bottom: 20px;">
+                            <svg viewBox="0 0 24 24" width="60" height="60" fill="#28a745">
+                                <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+                            </svg>
+                        </div>
+                        <h2 id="tokenMessage">Payment Successful!</h2>
+                        <p id="tokenSubtext">Your print job is ready. Use the token below at any PrintXpay booth.</p>
+                        
+                        <div class="token-box">
+                            <div class="token-code" id="tokenCode">ABC123</div>
+                            <div class="token-expiry" id="tokenExpiry">Valid until: 24 hours</div>
+                            <div class="token-status" id="tokenStatus">Status: Paid</div>
+                        </div>
+
+                        <div style="margin: 30px 0;">
+                            <p><strong>Session ID:</strong> <span id="tokenSessionId"></span></p>
+                            <p><strong>Total Amount:</strong> <span id="tokenAmount">₹4.00</span></p>
+                        </div>
+
+                        <div style="display: flex; gap: 15px; justify-content: center;">
+                            <button class="btn btn-outline" onclick="downloadReceipt()">Download Receipt</button>
+                            <button class="btn btn-success" onclick="resetAndStart()">Print Another Document</button>
+                        </div>
+
+                        <div class="mt-4">
+                            <button class="btn btn-primary" onclick="checkStatus()">Check Print Status</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
